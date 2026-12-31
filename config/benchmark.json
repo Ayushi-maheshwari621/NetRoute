@@ -1,0 +1,11 @@
+{
+  "bind": "127.0.0.1", "port": 8080, "strategy": "rr",
+  "workers": 128, "queue": 256, "connect_ms": 1000, "idle_ms": 30000,
+  "probe_ms": 1000, "failures": 2, "recoveries": 2,
+  "rate": 0, "burst": 200,
+  "backends": [
+    {"host": "127.0.0.1", "port": 8001, "weight": 3},
+    {"host": "127.0.0.1", "port": 8002, "weight": 2},
+    {"host": "127.0.0.1", "port": 8003, "weight": 1}
+  ]
+}

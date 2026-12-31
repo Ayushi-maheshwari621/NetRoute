@@ -1,0 +1,13 @@
+{
+  "nodes": ["A","B","C","D","E","F"],
+  "edges": [
+    {"a":"A","b":"B","weight":4},
+    {"a":"A","b":"C","weight":2},
+    {"a":"B","b":"C","weight":1},
+    {"a":"B","b":"D","weight":5},
+    {"a":"C","b":"E","weight":8},
+    {"a":"D","b":"E","weight":2},
+    {"a":"D","b":"F","weight":6},
+    {"a":"E","b":"F","weight":3}
+  ]
+}

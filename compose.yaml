@@ -1,0 +1,30 @@
+x-backend: &backend
+  build:
+    context: .
+    target: backend
+  healthcheck:
+    test: ["CMD", "python", "-c", "import socket,os; socket.create_connection(('127.0.0.1',int(os.environ['PORT'])),1).close()"]
+    interval: 2s
+    timeout: 2s
+    retries: 10
+services:
+  one:
+    <<: *backend
+    environment: {PORT: "8001"}
+    command: ["python", "/demo/server.py", "8001", "--bind", "0.0.0.0"]
+  two:
+    <<: *backend
+    environment: {PORT: "8002"}
+    command: ["python", "/demo/server.py", "8002", "--bind", "0.0.0.0"]
+  three:
+    <<: *backend
+    environment: {PORT: "8003"}
+    command: ["python", "/demo/server.py", "8003", "--bind", "0.0.0.0"]
+  proxy:
+    build: .
+    depends_on:
+      one: {condition: service_healthy}
+      two: {condition: service_healthy}
+      three: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:8080:8080"
