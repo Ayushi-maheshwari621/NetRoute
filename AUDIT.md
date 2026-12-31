@@ -104,7 +104,23 @@ After the round-robin fix, both Release binaries were built from the same worksp
 | Ubuntu | 3 | least | 2.958 | 13968 | 104 | 1982.8 | 1940.8 |
 | Ubuntu | 3 | ip_hash | 2.310 | 13968 | 102 | 1975.4 | 1943.4 |
 
+## Live deployment verification
+
+[NetRoute on Render](https://netroute-lqct.onrender.com/) runs commit [`5671e7a`](https://github.com/Ayushi-maheshwari621/NetRoute/commit/5671e7a74a5512c2a0fe701b0a44789f812ccb1b) from `main`. Render reported a successful deployment on its Free plan in Oregon. No payment card was entered. Automatic deploys are off.
+
+The service uses [deploy/Dockerfile](deploy/Dockerfile) and [deploy/start.py](deploy/start.py) to run the C++ proxy and three loopback-only Python backends in one container. Render provides public HTTPS and forwards HTTP to the proxy on port 10000. The routing CLI and raw TCP listener are not exposed publicly.
+
+Browser reloads reached all three backends. A follow-up check returned HTTP 200 on six of six requests, with backend IDs 8002, 8003, 8001, 8002, 8001 and 8002 in order. This verifies reachability across the pool. Health probes and other traffic can affect the sequence observed by one visitor.
+
+To repeat the public check, run
+
+```sh
+for i in 1 2 3 4 5 6; do
+  curl -fsS --max-time 85 -w 'HTTP %{http_code}\n' https://netroute-lqct.onrender.com/
+done
+```
+
 ## Remaining verification limits
 
 - No outstanding requested Ubuntu or Compose test failures. Execution was on Linux arm64 inside Docker Desktop. Native x86-64 Ubuntu, WSL2 and the minimum supported CMake version were not exercised.
-- Network tests used local services. A real TCP blackhole and forced EINTR at every syscall were not tested. The connect timer covers socket attempts after synchronous getaddrinfo. Slow DNS can delay shutdown. Checks rule out obvious self-routes, not every DNS alias. CPU and RSS measurements cover the proxy process only.
+- Integration tests and benchmarks used local services. The public HTTPS check is recorded separately above. A real TCP blackhole and forced EINTR at every syscall were not tested. The connect timer covers socket attempts after synchronous getaddrinfo. Slow DNS can delay shutdown. Checks rule out obvious self-routes, not every DNS alias. CPU and RSS measurements cover the proxy process only.

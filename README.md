@@ -1,5 +1,7 @@
 # NetRoute
 
+**[Live demo](https://netroute-lqct.onrender.com/)** · Refresh to see which backend handled each request. The first request after an idle period may take about a minute while Render wakes the service.
+
 NetRoute contains two independent C++20 programs. `netroute` balances real IPv4 TCP connections. `router` models an undirected graph in memory and never changes system routes.
 
 See [the verification checklist](AUDIT.md) for test evidence and platform limits.
