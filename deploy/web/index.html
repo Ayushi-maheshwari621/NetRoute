@@ -15,40 +15,51 @@
 </div></header>
 <main class="wrap">
 <section id="traffic">
-<div class="intro"><div><h1>Load balancer</h1><p>Send real requests through the C++ TCP proxy and see which backend responds.</p></div>
+<div class="intro"><div><h1>Load balancer</h1><p>Trace each request through the TCP proxy to the backend that responds.</p></div>
 <div class="actions"><button id="batch"><i data-icon="layers"></i>Run 10 requests</button><button class="primary" id="send"><i data-icon="send"></i>Send request</button></div></div>
 <article>
-<div class="title"><h2><i data-icon="pulse"></i>Traffic flow</h2><span class="chip"><i data-icon="cycle"></i>Round robin</span></div>
+<div class="title"><h2><i data-icon="pulse"></i>Traffic flow</h2><span class="meta"><i data-icon="cycle"></i>Round robin</span></div>
 <div class="canvas" id="flow">
 <svg id="wires" aria-hidden="true"></svg>
 <div class="station" id="client"><div class="device"><i data-icon="client"></i></div><strong>Client</strong><small>Your browser</small></div>
-<div class="station" id="proxy"><div class="core"><i data-icon="flow"></i></div><strong>NetRoute</strong><small>TCP proxy</small></div>
+<div class="station" id="proxy"><div class="core">
+  <svg viewBox="0 0 88 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+    <path fill="#fff" d="M4 46 44 26 84 46v10L44 76 4 56Z"/>
+    <path fill="#dce6ff" d="m4 46 40 20 40-20v10L44 76 4 56Z"/>
+    <path fill="#fff" d="M4 35 44 15 84 35v10L44 65 4 45Z"/>
+    <path fill="#dce6ff" d="m4 35 40 20 40-20v10L44 65 4 45Z"/>
+    <path fill="currentColor" d="M4 24 44 4 84 24v10L44 54 4 34Z"/>
+    <path stroke="#fff" d="m5 24 39 19.5L83 24M44 44v9M26 24l12-6 12 12 12-6"/>
+  </svg>
+</div><strong>NetRoute</strong><small>TCP proxy</small></div>
 <div id="nodes"></div>
 </div>
-<div class="strip"><span id="message" role="status">Sampling three requests…</span><span class="sub">This tab only</span></div>
+<div class="strip"><span id="message" role="status">Sampling three requests…</span><span class="sub">Current tab only</span></div>
 </article>
 <div class="bottom">
 <article><div class="title"><h2><i data-icon="chart"></i>Distribution</h2><button class="text" id="clear"><i data-icon="reset"></i>Reset</button></div>
 <div class="stats"><div>Requests<b id="total">0</b></div><div>Avg. latency<b id="avg">—</b></div><div>Failures<b id="failed">0</b></div></div>
 <div id="bars"></div></article>
-<article><div class="title"><h2><i data-icon="history"></i>Request history</h2><small>Last 50</small></div>
-<div class="scroll"><table><thead><tr><th>Time</th><th>Backend</th><th>Status</th><th>Latency</th></tr></thead><tbody id="rows"></tbody></table></div></article>
+<article><div class="title"><h2><i data-icon="history"></i>Request history</h2><small>Latest 50</small></div>
+<div class="scroll"><table aria-label="Request history"><thead><tr><th>Time</th><th>Backend</th><th>Status</th><th>Latency</th></tr></thead><tbody id="rows"></tbody></table></div></article>
 </div>
 </section>
 <section id="routing" hidden>
 <div class="intro"><div><h1>Routing simulator</h1><p>Explore shortest paths with Dijkstra’s algorithm. Changes affect this simulation only.</p></div><button id="reset"><i data-icon="reset"></i>Reset topology</button></div>
 <div class="routegrid">
-<article><div class="title"><h2><i data-icon="route"></i>Network topology</h2><span class="chip">Undirected</span></div>
+<article><div class="title"><h2><i data-icon="route"></i>Network topology</h2><span class="meta">Undirected</span></div>
 <div class="canvas graph"><svg id="map" viewBox="0 0 600 325" aria-label="Network topology. Select a link to edit its weight."></svg></div>
 <div class="strip"><span>Choose a link to edit it.</span><span class="legend">Shortest path</span></div></article>
 <article><div class="title"><h2><i data-icon="sliders"></i>Route settings</h2></div>
 <div class="settings">
 <div class="fields"><label>Source<select id="source"></select></label><label>Destination<select id="target"></select></label></div>
-<div class="fields"><label>Link<select id="edge"></select></label><label>Weight<input id="weight" type="number" min="0" max="9999" step="1" required></label></div>
+<div class="fields"><label>Link<select id="edge"></select></label><label>Weight<input id="weight" type="number" min="0" max="9999" step="1" required aria-describedby="weightHint"></label></div>
+<p id="weightHint" role="alert"></p>
 <button id="toggle">Remove link</button>
+<p id="routeError" role="alert"></p>
 <div id="result" aria-live="polite"><small>Shortest path</small><strong id="path">Calculating…</strong><span id="cost"></span></div>
 </div></article></div>
-<p id="routeError" role="alert"></p>
+
 </section>
 <footer><span>NetRoute <em>/</em> Network lab</span><span>C++20 <em>·</em> POSIX sockets</span></footer>
 </main>
