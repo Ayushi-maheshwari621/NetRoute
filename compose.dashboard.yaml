@@ -1,0 +1,13 @@
+name: netroute-dashboard
+services:
+  dashboard:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    ports:
+      - "127.0.0.1:10000:10000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:10000/', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 12

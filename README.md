@@ -8,7 +8,21 @@ The dashboard uses real proxy responses for request history and distribution. Th
 
 See [the verification checklist](AUDIT.md) for test evidence and platform limits.
 
-## Quick start
+## Run the dashboard locally
+
+You need Git and Docker with Compose v2 and a running engine. A private repository requires collaborator access. After cloning, the dashboard runs independently of Render. No cloud account, API keys or host directory mounts are needed. The first build downloads public images and build dependencies.
+
+```sh
+git clone https://github.com/Ayushi-maheshwari621/NetRoute.git
+cd NetRoute
+docker compose -f compose.dashboard.yaml up -d --build --wait
+```
+
+Open [the dashboard](http://127.0.0.1:10000/) and try **Run 10 requests**. In [Routing simulator](http://127.0.0.1:10000/#routing), remove B–D. The route changes from A–C–B–D–E–F to A–C–E–F and still costs 13. For an optional check, run `python3 tests/dashboard_smoke.py http://127.0.0.1:10000`. Stop the dashboard with `docker compose -f compose.dashboard.yaml down`.
+
+## Run the four-container CLI demo
+
+The default Compose file exposes plain backend names on port 8080 for testing failover independently of the dashboard.
 
 With Docker Compose and curl available, run these commands from the repository root. Leave port 8080 free.
 

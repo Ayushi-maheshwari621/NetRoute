@@ -106,19 +106,13 @@ After the round-robin fix, both Release binaries were built from the same worksp
 
 ## Live deployment verification
 
-[NetRoute on Render](https://netroute-lqct.onrender.com/) runs commit [`5671e7a`](https://github.com/Ayushi-maheshwari621/NetRoute/commit/5671e7a74a5512c2a0fe701b0a44789f812ccb1b) from `main`. Render reported a successful deployment on its Free plan in Oregon. No payment card was entered. Automatic deploys are off.
+[NetRoute on Render](https://netroute-lqct.onrender.com/) serves the dashboard from `7e58a20` on the existing Free service. HTML, JavaScript, CSS and SVG matched the local files byte for byte. The dashboard uses the C++ proxy and three loopback backends. The routing API invokes the C++ router with per-request inputs.
 
-The service uses [deploy/Dockerfile](deploy/Dockerfile) and [deploy/start.py](deploy/start.py) to run the C++ proxy and three loopback-only Python backends in one container. Render provides public HTTPS and forwards HTTP to the proxy on port 10000. The routing CLI and raw TCP listener are not exposed publicly.
+The live browser recorded 14 requests across three backends with zero failures. Removing B–D changed A–C–B–D–E–F to A–C–E–F at cost 13. Restoring B–D and setting its weight to zero reduced the cost to 8. Other visitors and health probes can affect the order seen in one browser.
 
-Browser reloads reached all three backends. A follow-up check returned HTTP 200 on six of six requests, with backend IDs 8002, 8003, 8001, 8002, 8001 and 8002 in order. This verifies reachability across the pool. Health probes and other traffic can affect the sequence observed by one visitor.
+The dashboard smoke test passed on Render and on a clean source export with [dashboard Compose](compose.dashboard.yaml), including disconnected paths, negative weights and unknown nodes. Repeat with `python3 tests/dashboard_smoke.py https://netroute-lqct.onrender.com/`. This Mac's Python needed `SSL_CERT_FILE=/etc/ssl/cert.pem` for that command to verify HTTPS.
 
-To repeat the public check, run
-
-```sh
-for i in 1 2 3 4 5 6; do
-  curl -fsS --max-time 85 -w 'HTTP %{http_code}\n' https://netroute-lqct.onrender.com/
-done
-```
+The mount-free `tests/ubuntu.sh` rerun passed all three CTest entries in each of Release, ASan/UBSan and TSan, plus the four-service Compose smoke test.
 
 ## Remaining verification limits
 
