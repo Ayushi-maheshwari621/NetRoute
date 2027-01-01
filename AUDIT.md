@@ -106,13 +106,18 @@ After the round-robin fix, both Release binaries were built from the same worksp
 
 ## Live deployment verification
 
-[NetRoute on Render](https://netroute-lqct.onrender.com/) serves the dashboard from `7e58a20` on the existing Free service. HTML, JavaScript, CSS and SVG matched the local files byte for byte. The dashboard uses the C++ proxy and three loopback backends. The routing API invokes the C++ router with per-request inputs.
+Render reported a successful deployment of [`b6c8bc0`](https://github.com/Ayushi-maheshwari621/NetRoute/commit/b6c8bc0) on the existing Free service. The public HTML, JavaScript, CSS and SVG matched the committed files byte for byte.
 
-The live browser recorded 14 requests across three backends with zero failures. Removing B–D changed A–C–B–D–E–F to A–C–E–F at cost 13. Restoring B–D and setting its weight to zero reduced the cost to 8. Other visitors and health probes can affect the order seen in one browser.
+| Check | Observed result |
+| --- | --- |
+| [Load balancer](docs/screenshots/load-balancer.jpg) | Three initial requests, a batch of ten and one single request all succeeded. Backends 8001, 8002 and 8003 returned 4, 6 and 4 responses respectively. The browser measured a 303 ms average round trip in this session. |
+| [Routing simulator](docs/screenshots/routing-simulator.jpg) | Removing B–D changed A–C–B–D–E–F to A–C–E–F. Both cost 13. Restoring B–D and setting its weight to zero reduced the cost to 8. Reset restored cost 13. |
+| Validation | A negative weight triggered an inline message. Correcting it cleared the error and recalculated the route. |
+| Dashboard smoke test | Passed on Render and locally with mount-free dashboard Compose. Checks include all three backends, disconnected paths, negative weights and unknown nodes. |
 
-The dashboard smoke test passed on Render and on a clean source export with [dashboard Compose](compose.dashboard.yaml), including disconnected paths, negative weights and unknown nodes. Repeat with `python3 tests/dashboard_smoke.py https://netroute-lqct.onrender.com/`. This Mac's Python needed `SSL_CERT_FILE=/etc/ssl/cert.pem` for that command to verify HTTPS.
+Browser latency includes the network round trip and is separate from the local proxy benchmarks. Other visitors and health probes can affect the response order. To repeat the public smoke test, run `python3 tests/dashboard_smoke.py https://netroute-lqct.onrender.com/`. This Mac’s Python needed `SSL_CERT_FILE=/etc/ssl/cert.pem` for that command to verify HTTPS.
 
-The mount-free `tests/ubuntu.sh` rerun passed all three CTest entries in each of Release, ASan/UBSan and TSan, plus the four-service Compose smoke test.
+The earlier mount-free `tests/ubuntu.sh` run passed all three CTest entries in each of Release, ASan/UBSan and TSan, plus the four-service Compose smoke test. The frontend redesign left the C++ core unchanged.
 
 ## Remaining verification limits
 

@@ -4,13 +4,17 @@
 
 NetRoute contains two independent C++20 programs. `netroute` balances real IPv4 TCP connections. `router` models an undirected graph in memory and never changes system routes.
 
-The dashboard uses real proxy responses for request history and distribution. The routing simulator runs Dijkstra on an in-memory copy of the topology; link edits are per browser session and do not change system routes.
+| [Load balancer](https://netroute-lqct.onrender.com/#traffic) | [Routing simulator](https://netroute-lqct.onrender.com/#routing) |
+| --- | --- |
+| ![TCP proxy distributing 14 successful requests across three backends](docs/screenshots/load-balancer.jpg) | ![Dijkstra’s shortest path from A to F through C, B, D and E at cost 13](docs/screenshots/routing-simulator.jpg) |
+
+Select **Run 10 requests** to see which backends reply and how long each request takes. In the simulator, select **Remove link** with B–D selected. Dijkstra finds a route with two fewer hops at the same cost. Edits affect only your simulation.
 
 See [the verification checklist](AUDIT.md) for test evidence and platform limits.
 
 ## Run the dashboard locally
 
-You need Git and Docker with Compose v2 and a running engine. A private repository requires collaborator access. After cloning, the dashboard runs independently of Render. No cloud account, API keys or host directory mounts are needed. The first build downloads public images and build dependencies.
+You need Git and Docker with Compose v2 and a running engine. After cloning, the dashboard runs independently of Render. No cloud account, API keys or host directory mounts are needed. The first build downloads public images and build dependencies.
 
 ```sh
 git clone https://github.com/Ayushi-maheshwari621/NetRoute.git
