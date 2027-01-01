@@ -30,8 +30,7 @@ def main():
         try:
             for node in config["backends"]:
                 port = node["port"]
-                child = subprocess.Popen([sys.executable, "server.py", str(port),
-                                          "--bind", "127.0.0.1"])
+                child = subprocess.Popen([sys.executable, "dashboard.py", str(port)])
                 children.append(child)
                 deadline = time.monotonic() + 15
                 while not stopping:

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetRoute · Network lab</title>
+<link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a href="#traffic" class="brand"><img src="/mark.svg" alt="">NetRoute</a>
+<nav><a href="#traffic" data-page="traffic"><i data-icon="flow"></i>Load balancer</a><a href="#routing" data-page="routing"><i data-icon="route"></i>Routing simulator</a></nav>
+<div class="right"><span id="status" role="status">Checking</span><button class="icon" id="help" aria-label="How NetRoute works"><i data-icon="help"></i></button></div>
+</div></header>
+<main class="wrap">
+<section id="traffic">
+<div class="intro"><div><h1>Load balancer</h1><p>Send real requests through the C++ TCP proxy and see which backend responds.</p></div>
+<div class="actions"><button id="batch"><i data-icon="layers"></i>Run 10 requests</button><button class="primary" id="send"><i data-icon="send"></i>Send request</button></div></div>
+<article>
+<div class="title"><h2><i data-icon="pulse"></i>Traffic flow</h2><span class="chip"><i data-icon="cycle"></i>Round robin</span></div>
+<div class="canvas" id="flow">
+<svg id="wires" aria-hidden="true"></svg>
+<div class="station" id="client"><div class="device"><i data-icon="client"></i></div><strong>Client</strong><small>Your browser</small></div>
+<div class="station" id="proxy"><div class="core"><i data-icon="flow"></i></div><strong>NetRoute</strong><small>TCP proxy</small></div>
+<div id="nodes"></div>
+</div>
+<div class="strip"><span id="message" role="status">Sampling three requests…</span><span class="sub">This tab only</span></div>
+</article>
+<div class="bottom">
+<article><div class="title"><h2><i data-icon="chart"></i>Distribution</h2><button class="text" id="clear"><i data-icon="reset"></i>Reset</button></div>
+<div class="stats"><div>Requests<b id="total">0</b></div><div>Avg. latency<b id="avg">—</b></div><div>Failures<b id="failed">0</b></div></div>
+<div id="bars"></div></article>
+<article><div class="title"><h2><i data-icon="history"></i>Request history</h2><small>Last 50</small></div>
+<div class="scroll"><table><thead><tr><th>Time</th><th>Backend</th><th>Status</th><th>Latency</th></tr></thead><tbody id="rows"></tbody></table></div></article>
+</div>
+</section>
+<section id="routing" hidden>
+<div class="intro"><div><h1>Routing simulator</h1><p>Explore shortest paths with Dijkstra’s algorithm. Changes affect this simulation only.</p></div><button id="reset"><i data-icon="reset"></i>Reset topology</button></div>
+<div class="routegrid">
+<article><div class="title"><h2><i data-icon="route"></i>Network topology</h2><span class="chip">Undirected</span></div>
+<div class="canvas graph"><svg id="map" viewBox="0 0 600 325" aria-label="Network topology. Select a link to edit its weight."></svg></div>
+<div class="strip"><span>Choose a link to edit it.</span><span class="legend">Shortest path</span></div></article>
+<article><div class="title"><h2><i data-icon="sliders"></i>Route settings</h2></div>
+<div class="settings">
+<div class="fields"><label>Source<select id="source"></select></label><label>Destination<select id="target"></select></label></div>
+<div class="fields"><label>Link<select id="edge"></select></label><label>Weight<input id="weight" type="number" min="0" max="9999" step="1" required></label></div>
+<button id="toggle">Remove link</button>
+<div id="result" aria-live="polite"><small>Shortest path</small><strong id="path">Calculating…</strong><span id="cost"></span></div>
+</div></article></div>
+<p id="routeError" role="alert"></p>
+</section>
+<footer><span>NetRoute <em>/</em> Network lab</span><span>C++20 <em>·</em> POSIX sockets</span></footer>
+</main>
+<dialog id="about"><div class="title"><h2>How NetRoute works</h2><button id="close" class="icon" aria-label="Close">✕</button></div>
+<div class="settings"><h3>Live connections</h3><p>Render handles HTTPS. NetRoute forwards TCP connections to three private HTTP servers. The diagram highlights the server that actually replied. Health checks and other visitors can change the order you see.</p>
+<h3>Measurements</h3><p>This tab starts with three real requests. Latency includes the round trip from your browser. The chart counts successful replies. Reset clears only this tab’s data. These are demo readings, not benchmark results.</p>
+<h3>Shortest paths</h3><p>The C++ router uses nonnegative weights. Equal costs favor the alphabetically first full path. Try removing B–D and compare the two paths from A to F.</p></div></dialog>
+</body></html>
